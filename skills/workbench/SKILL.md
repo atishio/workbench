@@ -74,6 +74,8 @@ used, surface it then: `workspace {name} path missing — repair section 1?`
 | cause unconfirmed after two passes, unexplained fix | developer | `./framework/protocol/probe.md` |
 | write test, add test, scaffold test | qa | `./framework/protocol/test-scaffold.md` |
 | run tests, reproduce, capture, drive UI, mock setup | qa | `./framework/protocol/stub-and-capture.md` → verify |
+| does our documented path actually work, try it as a newcomer, walk this task | reviewer | `./framework/protocol/qa-journey.md` |
+| is this declaration still true, audit the schema/spec/config against reality | reviewer | `./framework/protocol/contract-auditor.md` |
 | review, audit, check the diff | reviewer | `./framework/protocol/review.md` |
 | review docs, audit docs | reviewer | `./framework/protocol/verify/docs-review.md` |
 | set up, start, stop, health | any | `stack` section, directly |
@@ -132,6 +134,8 @@ skill wins: it is workspace authority, tier 1.
 | Change code and verify it | `./framework/protocol/dev-loop.md` |
 | Debugging has stalled | `./framework/protocol/probe.md` |
 | Review a diff or a file set | `./framework/protocol/review.md` |
+| Walk a task end to end and report where the path breaks | `./framework/protocol/qa-journey.md` |
+| Check a declaration's claims against the system | `./framework/protocol/contract-auditor.md` |
 | Guardrails against known failure modes | `./framework/protocol/ai-failure-modes.md` |
 | Label a claim's source | `./framework/protocol/grounding.md` |
 | Mock setup and network capture | `./framework/protocol/stub-and-capture.md` |
