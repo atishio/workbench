@@ -184,9 +184,9 @@ comparing the free-form maps reports every port and stub name as drift.
 PKG=${PKG:-.claude/skills/workbench} python3 - <<'PY'
 import os, yaml
 PKG=os.environ['PKG']
-FREEFORM={'workspaces','hostnames','ports','mock.stubs','mock.seeded',
-          'stack.cli_map','stack.compose_files','env_vars.required',
-          'env_vars.optional','discovery'}
+FREEFORM={'workspaces','hostnames','ports','mechanisms','mock.stubs',
+          'mock.seeded','stack.cli_map','stack.compose_files',
+          'env_vars.required','env_vars.optional','discovery'}
 def paths(o,p=''):
     out=set()
     if isinstance(o,dict):

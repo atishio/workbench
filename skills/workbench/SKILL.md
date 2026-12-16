@@ -1,6 +1,6 @@
 ---
 name: workbench
-version: "0.5.0"
+version: "0.6.0"
 description: >
   Use for any hands-on development task in this project — changing code,
   running or writing tests, debugging, standing services up, capturing
@@ -33,7 +33,7 @@ Never ask which mode to run. Two reads, no directory walks:
 
 | Observation | Mode |
 |---|---|
-| no `.workbench/workbench.yaml` | **init** — `./framework/protocol/init.md`, all seven sections |
+| no `.workbench/workbench.yaml` | **init** — `./framework/protocol/init.md`, all eight sections |
 | present, does not parse | **repair** — `init.md`, whole file |
 | parses, a required section is null or absent | **repair** — `init.md`, that section |
 | parses, `package_version` older than this file's `version` | **migrate** — `init.md`, show the delta |
@@ -76,6 +76,7 @@ used, surface it then: `workspace {name} path missing — repair section 1?`
 | run tests, reproduce, capture, drive UI, mock setup | qa | `./framework/protocol/stub-and-capture.md` → verify |
 | does our documented path actually work, try it as a newcomer, walk this task | reviewer | `./framework/protocol/qa-journey.md` |
 | is this declaration still true, audit the schema/spec/config against reality | reviewer | `./framework/protocol/contract-auditor.md` |
+| a health check, status screen or preflight reports red | reviewer | `./framework/protocol/contract-auditor.md` — **on the check, before the thing it checks** |
 | review, audit, check the diff | reviewer | `./framework/protocol/review.md` |
 | review docs, audit docs | reviewer | `./framework/protocol/verify/docs-review.md` |
 | set up, start, stop, health | any | `stack` section, directly |
@@ -83,6 +84,12 @@ used, surface it then: `workspace {name} path missing — repair section 1?`
 Several signals match → prefer the more specific. None match → developer plus
 `dev-loop.md`. Role is a hint, not a lock; the human can name it. The one
 behaviour it fixes is **reviewer writes nothing** — see `review.md`.
+
+**`health` appears in two rows, and the red one wins.** *Bring it up* is the
+`stack` section. *It says it is broken* is an audit, because a check is a
+declaration and the cheapest explanation for a red is that the check stopped
+being true. Auditing the checker first costs one command; believing it costs
+a rebuild of something that was never broken.
 
 **Check the deduced role is declared** in `roles`. If it is not, fall back to
 developer and say so once: `no qa role declared — routing as developer`. A role

@@ -10,6 +10,13 @@
 - You reproduced the symptom, but the reporter says their path differs
 - The data looks correct at every layer and the output is still wrong
 - The bug is in a pipeline (write → signal → queue → worker → transport) and you cannot say which stage drops it
+- **A check and the thing it checks disagree** — a process reported unhealthy while it answers correctly, a green status line while the caller is blocked, a credential refused by its own checker and accepted by hand
+- **The same fact is written in two places** and you cannot say which one is live
+
+The last two are deliberately mechanical. Every other entry above asks you to
+judge that reading has stalled, and an agent mid-flow does not notice it has —
+so those trigger late or not at all. These two are observable in one command,
+by someone who has not yet formed an opinion.
 
 The failure modes this protocol defends against are catalogued in
 `ai-failure-modes.md` — F1 (reproducing a symptom the system never produces),
