@@ -10,7 +10,7 @@
 # the provenance rules still apply.
 
 schema_version: "1.0"     # shape of this file. Changes only when a key changes meaning
-package_version: "0.5.0"  # the workbench that generated it. Drives migrate mode
+package_version: "0.6.0"  # the workbench that generated it. Drives migrate mode
 
 # ---------------------------------------------------------------------------
 # Section 1 — Workspaces (required)
@@ -178,3 +178,64 @@ probe:
 # stub-and-capture resolves it relative to itself — an instance pointing at a
 # package path would resolve `./framework/` against *this* repository, where
 # the package does not live.
+
+# ---------------------------------------------------------------------------
+# Section 8 — Mechanisms (skippable)
+#
+# Sections 1-7 record what this project HAS. This one records how it DOES
+# each thing — a different question, and the one nothing answers reliably.
+# Only jobs with more than one plausible answer belong here; a full set is a
+# sign the section was filled in rather than asked about.
+#
+# `supersedes` is the load-bearing field. A retired mechanism is rarely
+# deleted — the script that checks it stays, keeps reporting, and reports
+# failure on a healthy machine. Without it, telling "broken" from "no longer
+# how we do it" needs someone who was there.
+#
+# `verify` exits 0 while `uses` is still true. Run it rather than trusting
+# `observed` when the date looks old. contract-auditor.md runs these.
+#
+# The examples below are deliberately from different stacks — this section
+# has no house style to assume.
+# ---------------------------------------------------------------------------
+mechanisms:
+
+  # -- running it locally ----------------------------------------------------
+  app_start:
+    uses: compose                   # or: devcontainer | local k8s | bare process
+    verify: docker compose ps --status running --quiet api
+    supersedes: [make_run]          # the Makefile target still exists, unused
+    observed: 2026-01-15
+
+  name_resolution:
+    uses: resolver                  # a DNS service the project runs
+    verify: dig +short api.example.test @127.0.0.1 -p 5353
+    supersedes: [hosts_file]        # /etc/hosts entries, no longer written
+    observed: 2026-01-15
+
+  credential_source:
+    uses: ignored_env_file          # .env, gitignored, created by setup
+    verify: test -s .env
+    observed: 2026-01-15
+
+  # -- testing it ------------------------------------------------------------
+  test_data:
+    uses: migrations_plus_seed
+    verify: npm run db:seed -- --check
+    supersedes: [committed_dump]    # fixtures/dump.sql, kept for reference only
+    observed: 2026-01-15
+
+  external_calls:
+    uses: record_replay             # cassettes under tests/cassettes
+    verify: test -d tests/cassettes
+    supersedes: [live_sandbox]      # the vendor sandbox, retired after rate limits
+    observed: 2026-01-15
+
+  # -- debugging it ----------------------------------------------------------
+  debugger_attach:
+    uses: published_debug_port      # 9229, exposed by the dev compose override
+    verify: nc -z localhost 9229
+    observed: 2026-01-15
+
+  # A job nobody could answer is parked, never guessed.
+  log_access: null                  # TODO: aggregator, or just runtime logs?

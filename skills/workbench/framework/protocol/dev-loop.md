@@ -12,6 +12,27 @@
 - MUST read relevant guides/skills from the workspace before coding (if they exist).
 - MUST follow the workspace's own agent config throughout all iterations — `.claude/`, `AGENTS.md`, `.cursor/`, `.github/copilot-instructions.md`, or whatever form it takes. It is tier 1; these rules are tier 3.
 
+## A remedy names a mechanism — read which one is live
+
+A job usually has more than one mechanism that could do it, and only one that
+does. `mechanisms` in `workbench.yaml` records which, per section 8 of
+`init.md`. **Read it before running a fix that names one.**
+
+| What you find | Do |
+|---|---|
+| the mechanism is `uses` | run the remedy |
+| the mechanism is under `supersedes` | it is the retired one. The remedy is wrong, and whatever recommended it is stale — that is the finding |
+| the job is not recorded at all | repair section 8 before proceeding: `workbench.yaml has no mechanism for {job} — repair section 8?` |
+
+Never infer which is live from the fact that something still checks it.
+Tooling outlives the mechanism it was written for, and goes on reporting
+against the retired one. That is the whole reason this is recorded rather
+than deduced.
+
+`verify` on the entry re-establishes it in one command when the record looks
+old. A mechanism you confirmed is a fact; one you assumed is the failure this
+section exists to prevent.
+
 ## Per-Iteration Cycle
 
 1. Make the change (smallest logical unit)

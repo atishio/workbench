@@ -8,13 +8,13 @@
 
 | Mode | Trigger | Scope |
 |---|---|---|
-| **init** | no `.workbench/workbench.yaml` | all seven sections |
+| **init** | no `.workbench/workbench.yaml` | all eight sections |
 | **repair** | file does not parse, a required section (`workspaces`, `roles`) is null or absent, or a path turned out to be missing at the moment it was used | only the affected sections |
 | **migrate** | `package_version` older than the package's own | only sections whose *shape* changed, showing the delta — see below |
 
 ## MUST Rules
 
-- MUST create seven todos at the start of a full init, one per section. Progress is tracked by the harness, not by recollection.
+- MUST create eight todos at the start of a full init, one per section. Progress is tracked by the harness, not by recollection.
 - MUST tag every scanned value `observed` or `inferred` before presenting it — see `grounding.md`.
 - MUST NOT write a value tagged `inferred` without its own explicit confirmation. Confirming a block does not confirm the inferences inside it.
 - MUST write unresolved values as `null` with a `# TODO:` naming what is missing. Never omit the key, and never fill it with a plausible guess.
@@ -41,13 +41,13 @@ and the fixed per-workspace keys (`type`, `mode`, `path`, …).
 
 **Data — free-form maps whose keys are the project's own. Ignore these.**
 
-`workspaces` (the names), `hostnames`, `ports`, `mock.stubs`, `mock.seeded`,
-`stack.cli_map`, `stack.compose_files`, `env_vars.required`,
-`env_vars.optional`, `discovery`.
+`workspaces` (the names), `hostnames`, `ports`, `mechanisms` (the jobs),
+`mock.stubs`, `mock.seeded`, `stack.cli_map`, `stack.compose_files`,
+`env_vars.required`, `env_vars.optional`, `discovery`.
 
 A key under a free-form map is an answer, not a schema element. The package has
 no opinion on whether you have eleven ports or two, and a migration that asks
-about them is asking the human to re-confirm section 4 for no reason.
+about them is asking the human to re-confirm a section for no reason.
 
 When the shape diff is empty, say so plainly and stamp `package_version`. An
 empty delta is the common case and a successful one — the package changed
@@ -67,7 +67,7 @@ Every section runs the same four steps:
 ## Presentation format
 
 ```
-Section 1 of 7 — Workspaces                                    [2 found]
+Section 1 of 8 — Workspaces                                    [2 found]
 
   api      type: app / be      observed   pyproject.toml:2
            path: ./services/api
@@ -175,6 +175,8 @@ Note any host that must resolve differently inside a container than on the
 host — that asymmetry causes the "stub registered but upstream still hit"
 failure in `stub-and-capture.md`, and it is invisible later.
 
+How a name *comes* to resolve is a mechanism, not a network fact — section 8.
+
 ### 5 — Mocks *(skippable)*
 
 **Scan**: mock config directories, stub/mapping files.
@@ -206,6 +208,84 @@ owns. The workbench reads contracts; it never authors them.
 
 `probe.probe_dir` must be outside every workspace source tree.
 
+### 8 — Mechanisms *(skippable)*
+
+**Scan**: setup and bootstrap scripts, the status or health command's own
+source, CI workflow files, CONTRIBUTING, the onboarding part of README.
+
+**Capture**: `mechanisms`.
+
+Sections 1–7 record *what this project has*. This one records **how it does
+each thing**, which is a different question and the one nothing answers
+reliably. A job that can be done more than one way has exactly one way it
+*is* done here; setup scripts, status commands and READMEs each name the
+mechanism they were written for, and they are not retired together.
+
+```yaml
+mechanisms:
+  <job>:
+    uses: <the live mechanism>
+    verify: <one command that proves it, exit 0 when true>
+    supersedes: [<retired mechanism>, ...]   # omit if none
+    observed: <YYYY-MM-DD>
+```
+
+**Ask only where the project has more than one plausible answer.** A job with
+one obvious mechanism and no history needs no entry — this is not an
+inventory, and a full one is a sign the section was filled in rather than
+asked about.
+
+#### The jobs, by what someone is trying to do
+
+**Running it locally.** The answers differ by orders of magnitude between
+projects, and a protocol assuming any one of them is wrong for most.
+
+| Job | Answers seen in the wild |
+|---|---|
+| `app_start` | compose · devcontainer · local k8s · bare process · language runner (`npm run dev`, `./gradlew bootRun`) · Tilt/Skaffold · serverless emulator |
+| `dependency_services` | real instances · containerised · Testcontainers · in-memory substitutes · a shared remote environment |
+| `name_resolution` | DNS resolver · hosts file · reverse proxy · ingress plus port-forward · plain localhost ports |
+| `readiness` | declared healthchecks · k8s probes · a polling script · watch the log for a line · nothing |
+| `credential_source` | committed dev defaults · an ignored env file · secret manager · OS keychain · minted by a local service · cloud SSO |
+
+**Testing it.**
+
+| Job | Answers seen in the wild |
+|---|---|
+| `test_runner` | the language's default · a wrapper script · inside a container · a CI path that differs from the local one |
+| `test_data` | migrations plus seed · factories and fixtures · a restored dump · generated per test · a shared mutable database |
+| `external_calls` | real · mock server · record/replay cassettes · service virtualisation · contract stubs |
+| `isolation` | per-test transaction · fresh container · schema or namespace per worker · none, tests share state |
+
+**Debugging it.**
+
+| Job | Answers seen in the wild |
+|---|---|
+| `log_access` | runtime logs (`docker logs`, `kubectl logs`) · journald · files on disk · an aggregator · a viewer UI |
+| `debugger_attach` | a published debug port · a remote attach config · `--inspect` / JDWP · print-only, nothing set up |
+| `log_level` | env var · config file · a runtime endpoint · restart required |
+
+Every row is a question to **ask**, not a list to fill in. Most projects
+answer five or six and have no opinion on the rest.
+
+#### The two fields that do the work
+
+**`supersedes`.** A retired mechanism is rarely deleted — the code that
+checks it stays, keeps reporting, and reports failure on a healthy system.
+Recording what was retired is what lets a later reader tell *this is broken*
+from *this stopped being how we do it*. It is the field most worth the ask.
+
+**`verify`.** Exits 0 while `uses` is still true. It is what makes an entry a
+fact that can be re-established rather than a note that ages, and it is what
+`contract-auditor.md` runs when auditing this section.
+
+#### Ask; do not infer
+
+**The presence of a check is not evidence its mechanism is live.** That
+inference is the failure this section exists to prevent, and it is the one
+available to anyone reading the repository. Where the human cannot say, park
+the job as `null` with a TODO rather than guessing, per the MUST rules above.
+
 ## Migrating an existing config
 
 When a config exists at a legacy path — an earlier layout, or another tool's
@@ -214,6 +294,14 @@ blank. Its values arrive as candidates like any other, tagged `observed` with
 the legacy file and line.
 
 The human still confirms each one. The saving is retyping, not review.
+
+**A new section is a shape change, and 0.6.0 added one.** Migrating a config
+written by 0.5.x finds no `mechanisms` key, which is not drift — the package
+grew a section the instance never had the chance to answer. Offer section 8
+as an ordinary init pass rather than reporting a delta, and leave it parked
+whole if the human would rather not answer it now. Everything else about
+sections 1-7 is unchanged, so an otherwise-current config migrates with an
+empty shape diff.
 
 ## Close
 
@@ -225,6 +313,8 @@ Write `.workbench/workbench.yaml`, then validate:
 - `stack.bootstrap_order` non-empty if `stack` exists
 - `env_vars.reference` exists if declared
 - `mock.type` set if `mock` exists
+- every `mechanisms` entry has `uses` and `observed`; `verify` present or the
+  entry explains why it cannot be checked
 
 Report every failure. The human acknowledges before init is complete.
 
@@ -238,6 +328,7 @@ Stack:       {N} commands, bootstrap: {order}
 Network:     {N} hostnames, {N} ports
 Mocks:       {type} — {N} stubs | parked
 Env vars:    {N} required, {N} optional
+Mechanisms:  {N} recorded, {N} with a retired predecessor
 Unresolved:  {N} — {key: what is missing}
 Config:      .workbench/workbench.yaml
 ```
